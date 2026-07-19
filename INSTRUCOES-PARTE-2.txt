@@ -1,0 +1,18 @@
+VERTICE 4.0.0 — ENVIO PELO NAVEGADOR — PARTE 2 DE 3
+
+1. Confirme que a parte 1 ja foi enviada ao repositorio.
+2. Volte para a pagina inicial do repositorio vertice-aplicativos.
+3. Clique em Add file e depois em Upload files.
+4. Abra a pasta ARQUIVOS-PARA-ENVIAR deste pacote.
+5. Dentro dela, pressione Ctrl+A para selecionar todo o conteudo.
+6. Arraste os itens selecionados para a area de envio do GitHub.
+7. Aguarde todos os arquivos terminarem de carregar.
+8. Escreva a mensagem: Vertice 4.0.0 - parte 2 de 3
+9. Confirme o envio/commit.
+10. Somente depois continue com a parte 3.
+
+IMPORTANTE:
+- Abra ARQUIVOS-PARA-ENVIAR e arraste o conteudo que esta dentro dela.
+- Nao arraste a propria pasta ARQUIVOS-PARA-ENVIAR.
+- Nao envie o kit proprietario ao GitHub.
+
