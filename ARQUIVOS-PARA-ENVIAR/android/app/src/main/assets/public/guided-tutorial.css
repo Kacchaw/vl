@@ -1,0 +1,314 @@
+/*
+ * Vértice 4.0 — apresentação do tutorial contextual.
+ * Mantém o recurso destacado visível e o painel legível no celular e desktop.
+ */
+#tutorialModal {
+  display: block;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+#tutorialModal .tutorial-spotlight {
+  position: fixed;
+  z-index: 101;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  pointer-events: none;
+  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease, opacity .16s ease;
+  opacity: 0;
+}
+
+#tutorialModal .tutorial-spotlight.active {
+  border-color: var(--accent-500);
+  box-shadow:
+    0 0 0 5px rgba(225, 184, 47, .2),
+    0 0 0 200vmax rgba(5, 18, 13, .68);
+  opacity: 1;
+}
+
+#tutorialModal .tutorial-modal {
+  position: fixed;
+  z-index: 103;
+  width: min(440px, calc(100vw - 48px));
+  max-width: 440px;
+  max-height: calc(100vh - 40px);
+  padding: 20px;
+  border: 1px solid rgba(225, 184, 47, .45);
+  box-shadow: 0 24px 80px rgba(4, 18, 12, .36);
+}
+
+.tutorial-target-active {
+  scroll-margin-block: 96px 52vh;
+}
+
+.tutorial-location {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: -7px 0 16px;
+  padding: 9px 11px;
+  border: 1px solid var(--brand-100);
+  border-radius: 11px;
+  color: var(--brand-800);
+  background: var(--brand-50);
+}
+
+.tutorial-location > span {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: var(--brand-950);
+  background: var(--accent-500);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.tutorial-location strong,
+.tutorial-location small {
+  display: block;
+}
+
+.tutorial-location strong {
+  margin-bottom: 1px;
+  font-size: 8.5px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.tutorial-location small {
+  color: var(--ink-600);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.tutorial-section-label {
+  display: block;
+  margin: 10px 0 3px;
+  color: var(--brand-700);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.tutorial-copy > p:not(.eyebrow) {
+  margin-top: 0;
+}
+
+.tutorial-how-label {
+  grid-column: 1 / -1;
+  margin-top: 17px;
+}
+
+.tutorial-points {
+  counter-reset: tutorial-step;
+  margin-top: 5px;
+}
+
+.tutorial-points li {
+  counter-increment: tutorial-step;
+  padding-left: 39px;
+}
+
+.tutorial-points li::before {
+  content: counter(tutorial-step);
+  top: 8px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--brand-950);
+  background: var(--accent-100);
+  font-size: 9px;
+}
+
+.tutorial-footer {
+  align-items: flex-end;
+}
+
+.tutorial-main-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tutorial-try-button {
+  color: var(--brand-800);
+  border-color: var(--brand-100);
+  background: var(--brand-50);
+}
+
+.tutorial-resume-button {
+  position: fixed;
+  z-index: 550;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(82px, calc(72px + env(safe-area-inset-bottom)));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(330px, calc(100vw - 28px));
+  border: 1px solid #d1a91f;
+  border-radius: 15px;
+  padding: 10px 13px;
+  color: var(--brand-950);
+  background: linear-gradient(145deg, #fff6cf, var(--accent-500));
+  box-shadow: 0 14px 42px rgba(12, 36, 29, .23);
+  cursor: pointer;
+  text-align: left;
+}
+
+.tutorial-resume-button > span:first-child {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--brand-950);
+  font-size: 11px;
+}
+
+.tutorial-resume-button strong,
+.tutorial-resume-button small {
+  display: block;
+}
+
+.tutorial-resume-button strong {
+  font-size: 11px;
+}
+
+.tutorial-resume-button small {
+  max-width: 230px;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--brand-800);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  #tutorialModal .tutorial-modal {
+    width: auto;
+    max-width: none;
+    max-height: min(64vh, 590px);
+    padding: 16px;
+    border-radius: 17px;
+  }
+
+  #tutorialModal .tutorial-spotlight.active {
+    box-shadow:
+      0 0 0 4px rgba(225, 184, 47, .2),
+      0 0 0 200vmax rgba(5, 18, 13, .64);
+  }
+
+  .tutorial-header {
+    gap: 10px;
+  }
+
+  .tutorial-progress {
+    margin: 11px 0 16px;
+  }
+
+  .tutorial-location {
+    margin-bottom: 12px;
+    padding: 7px 9px;
+  }
+
+  .tutorial-content {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+
+  .tutorial-step-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: 16px;
+  }
+
+  .tutorial-copy h2 {
+    margin-top: 1px;
+    font-size: 17px;
+  }
+
+  .tutorial-copy > p:not(.eyebrow),
+  .tutorial-points li,
+  .tutorial-example span {
+    font-size: 10.5px;
+  }
+
+  .tutorial-points {
+    gap: 6px;
+  }
+
+  .tutorial-points li {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .tutorial-example {
+    margin-top: 8px;
+    padding: 9px 11px;
+  }
+
+  .tutorial-footer {
+    margin-top: 13px;
+    padding-top: 12px;
+  }
+
+  .tutorial-footer > #tutorialSkipBtn {
+    width: 100%;
+  }
+
+  .tutorial-footer .tutorial-main-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  #tutorialPreviousBtn {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #tutorialNextBtn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #tutorialTryBtn {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .tutorial-resume-button {
+    right: 12px;
+    bottom: max(77px, calc(68px + env(safe-area-inset-bottom)));
+  }
+}
+
+@media (max-height: 700px) {
+  #tutorialModal .tutorial-modal {
+    max-height: calc(100vh - 18px);
+  }
+
+  .tutorial-location,
+  .tutorial-example {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #tutorialModal .tutorial-spotlight,
+  #tutorialModal .tutorial-modal {
+    transition: none;
+    animation: none;
+  }
+}
