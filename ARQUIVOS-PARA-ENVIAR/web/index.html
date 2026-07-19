@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<meta content="#0b1731" name="theme-color"/>
+<meta content="yes" name="mobile-web-app-capable"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="Vértice" name="apple-mobile-web-app-title"/>
+<meta content="Organização financeira e gestão local para pessoas, autônomos, profissionais e pequenos negócios." name="description"/>
+<meta content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.ts.net http://127.0.0.1:11434 http://localhost:11434; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" http-equiv="Content-Security-Policy"/>
+<link href="manifest.webmanifest" rel="manifest"/>
+<link href="icons/icon192.png" rel="icon" sizes="192x192"/>
+<link href="icons/icon192.png" rel="apple-touch-icon"/>
+<title>Vértice — Objetivos, Finanças e Gestão Local</title>
+<link href="app.css" rel="stylesheet"/>
+<link href="adaptive-ui.css" rel="stylesheet"/>
+<link href="goals.css" rel="stylesheet"/>
+<link href="guided-tutorial.css" rel="stylesheet"/>
+<link href="local-auth.css" rel="stylesheet"/>
+<link href="native-app.css" rel="stylesheet"/>
+</head>
+<body class="auth-locked">
+<div class="auth-screen" id="authScreen">
+<main aria-labelledby="authMainTitle" class="auth-card">
+<header class="auth-brand"><span class="auth-brand-mark"><img alt="" src="icons/vertice-glyph.svg"/></span><div><strong>Vértice</strong><small>Acesso local protegido</small></div></header>
+<section class="auth-panel" id="authLoadingPanel"><div class="auth-loading">Abrindo o armazenamento seguro…</div></section>
+<section class="auth-panel" hidden id="authCreatePanel">
+<h1 id="authMainTitle">Crie seu acesso</h1>
+<p>Este usuário protege as informações guardadas neste aparelho. Nenhum dado de acesso será enviado para a internet.</p>
+<form class="auth-form" id="createAccountForm">
+<label><span>Seu nome</span><input autocomplete="name" id="createDisplayName" maxlength="60" placeholder="Como deseja ser chamado" required type="text"/></label>
+<label><span>Usuário</span><input autocapitalize="none" autocomplete="username" id="createUsername" maxlength="60" placeholder="Ex.: keven" required spellcheck="false" type="text"/></label>
+<label><span>Senha</span><input autocomplete="new-password" id="createPassword" minlength="8" required type="password"/></label>
+<label><span>Confirmar senha</span><input autocomplete="new-password" id="createPasswordConfirm" minlength="8" required type="password"/></label>
+<small class="auth-hint">Use pelo menos 8 caracteres, uma letra e um número. Guarde essa senha: não existe recuperação por e-mail.</small>
+<label class="auth-checkbox"><input data-auth-password-toggle type="checkbox"/> Mostrar senhas</label>
+<button class="auth-primary" id="createAccountBtn" type="submit">Criar acesso seguro</button>
+</form>
+</section>
+<section class="auth-panel" hidden id="authLoginPanel">
+<h1>Acesse o Vértice</h1>
+<p id="authLoginSubtitle">Digite seus dados para acessar as informações protegidas neste aparelho.</p>
+<form class="auth-form" id="loginForm">
+<label><span>Usuário</span><input autocapitalize="none" autocomplete="username" id="loginUsername" maxlength="60" required spellcheck="false" type="text"/></label>
+<label><span>Senha</span><input autocomplete="current-password" id="loginPassword" required type="password"/></label>
+<label class="auth-checkbox"><input data-auth-password-toggle type="checkbox"/> Mostrar senha</label>
+<button class="auth-primary" id="loginBtn" type="submit">Entrar</button>
+<button class="auth-link" id="forgotPasswordBtn" type="button">Esqueci minha senha</button>
+</form>
+</section>
+<section class="auth-panel" hidden id="authResetPanel">
+<h1>Redefinir acesso</h1>
+<p>Sem servidor, a senha não pode ser recuperada. Você pode recomeçar e depois restaurar um backup.</p>
+<div class="auth-reset-warning"><strong>Atenção:</strong> esta opção apaga os dados locais deste aparelho. Use somente se possuir um backup ou aceitar começar novamente.</div>
+<form class="auth-form" id="resetAccessForm">
+<label><span>Confirmação</span><input autocomplete="off" id="resetConfirmation" placeholder="Digite APAGAR DADOS" required type="text"/></label>
+<button class="auth-primary" type="submit">Apagar dados e redefinir</button>
+<button class="auth-link" id="cancelResetBtn" type="button">Voltar ao login</button>
+</form>
+</section>
+<div aria-live="polite" class="auth-message" id="authMessage"></div>
+<div class="auth-security-note"><span>◆</span><div>Senha derivada com PBKDF2 e dados protegidos com criptografia AES-GCM enquanto o aplicativo estiver bloqueado.</div></div>
+</main>
+</div>
+<div class="network-banner" hidden="" id="networkBanner">Você está offline. Seus lançamentos e análises locais continuam disponíveis.</div>
+<button class="commercial-banner" hidden="" id="commercialBanner" type="button"></button>
+<div aria-hidden="true" class="app-shell" inert>
+<header class="app-header">
+<div class="brand-block">
+<div aria-hidden="true" class="brand-symbol"><img alt="" src="icons/vertice-glyph.svg"/></div>
+<div class="brand-copy">
+<div class="brand-line">
+<strong>Vértice</strong>
+<span class="version-pill">Vértice 4.0</span>
+</div>
+<span id="companyBrand">Gestão financeira no seu aparelho</span>
+</div>
+</div>
+<div class="header-actions"><button aria-label="Abrir tutorial e ajuda" class="icon-button header-help-button" id="headerHelpBtn" title="Tutorial e ajuda" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.8 9a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.7v.2"></path><path d="M12 17h.01"></path></svg></button><button aria-label="Busca global" class="icon-button" id="globalSearchBtn" title="Busca global" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button><button aria-label="Abrir ações rápidas" class="icon-button primary" id="headerAddBtn" title="Ações rápidas" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+</button></div>
+</header>
+<main class="app-main">
+<section aria-labelledby="nav-dashboard" class="tab-panel active" id="tab-dashboard">
+<div class="page-scroll">
+<div class="page-heading dashboard-heading">
+<div>
+<p class="eyebrow" id="periodLabel">Visão geral do mês</p>
+<h1 id="greetingTitle">Olá!</h1>
+<p id="greetingSubtitle">Acompanhe o que exige sua atenção hoje.</p>
+</div>
+<button class="text-button" id="openAgentBtn" type="button">Analisar com agente</button>
+</div>
+<section class="backup-alert" hidden="" id="dashboardBackupAlert" aria-live="polite">
+<div><strong id="dashboardBackupTitle">Proteja seus dados</strong><span id="dashboardBackupText">Crie uma cópia de segurança do aplicativo.</span></div>
+<button class="button secondary compact-button" id="dashboardBackupBtn" type="button">Criar backup</button>
+</section>
+<section aria-label="Saldo financeiro" class="balance-hero">
+<div class="balance-topline">
+<span>Saldo acumulado estimado</span>
+<span class="trend-badge neutral" id="balanceTrend">Sem comparação</span>
+</div>
+<strong id="cashBalance">R$ 0,00</strong>
+<div class="balance-grid">
+<div>
+<span>Receitas</span>
+<strong id="totalIncome">R$ 0,00</strong>
+</div>
+<div>
+<span>Despesas</span>
+<strong id="totalExpense">R$ 0,00</strong>
+</div>
+<div>
+<span>Resultado</span>
+<strong id="monthResult">R$ 0,00</strong>
+</div>
+</div>
+</section><section aria-label="Ações rápidas" class="quick-action-grid" id="dashboardQuickActions">
+<button data-quick-action="income" type="button"><span>＋</span><strong>Receita</strong></button><button data-quick-action="expense" type="button"><span>−</span><strong>Despesa</strong></button><button data-quick-action="sale" type="button"><span>▣</span><strong>Venda</strong></button><button data-quick-action="obligation" type="button"><span>◷</span><strong>Conta</strong></button><button data-quick-action="production" type="button"><span>⚙</span><strong>Produção</strong></button><button data-quick-action="stock" type="button"><span>↕</span><strong>Estoque</strong></button></section><section aria-label="Resumo operacional" class="operation-kpi-grid"><article class="operation-kpi receivable"><span>A receber</span><strong id="dashboardReceivable">R$ 0,00</strong><small id="dashboardReceivableHint">Nenhuma conta pendente</small></article><article class="operation-kpi payable"><span>A pagar</span><strong id="dashboardPayable">R$ 0,00</strong><small id="dashboardPayableHint">Nenhuma conta pendente</small></article><article class="operation-kpi sales"><span>Vendas do mês</span><strong id="dashboardSales">R$ 0,00</strong><small id="dashboardSalesHint">Nenhuma venda registrada</small></article><article class="operation-kpi stock"><span>Estoque baixo</span><strong id="dashboardStockAlerts">0</strong><small>Produtos exigem atenção</small></article></section><section class="content-card compact-card dashboard-upcoming-card"><div class="section-title-row"><div><p class="eyebrow">Agenda financeira</p><h2>Próximos vencimentos</h2></div><button class="text-button nav-link" data-target="finance" type="button">Ver contas</button></div><div class="upcoming-list" id="dashboardUpcoming"></div></section>
+<section aria-label="Indicadores do mês" class="kpi-grid">
+<article class="kpi-card">
+<div class="kpi-label">Margem gerencial</div>
+<strong id="marginKpi">—</strong>
+<span id="marginHint">Sem receita no período</span>
+</article>
+<article class="kpi-card">
+<div class="kpi-label">Saúde financeira</div>
+<div class="health-row">
+<strong id="healthScore">0</strong>
+<span class="status-dot neutral" id="healthLabel">Sem dados</span>
+</div>
+<span id="healthSummary">Aguardando lançamentos</span>
+</article>
+</section>
+<section class="content-card insight-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">Agente financeiro</p>
+<h2>Prioridades do momento</h2>
+</div>
+<button aria-label="Atualizar análises" class="icon-button" id="refreshInsightsBtn" title="Atualizar análises" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"></path><path d="M18.5 9A7 7 0 0 0 6.2 6.2L4 8M5.5 15A7 7 0 0 0 17.8 17.8L20 16"></path></svg>
+</button>
+</div>
+<div class="insights-list" id="insightsList"></div>
+</section>
+<section class="content-card dashboard-category-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">Despesas</p>
+<h2>Onde o dinheiro está indo</h2>
+</div>
+<button class="text-button nav-link" data-target="reports" type="button">Ver relatório</button>
+</div>
+<div class="bar-list" id="categoryBars"></div>
+</section>
+<section class="content-card dashboard-transactions-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">Movimentações</p>
+<h2>Últimos lançamentos</h2>
+</div>
+<button class="text-button" id="dashboardAddBtn" type="button">Adicionar</button>
+</div>
+<div class="transaction-list" id="recentTransactions"></div>
+</section>
+</div>
+</section><section aria-labelledby="nav-finance" class="tab-panel" id="tab-finance"><div class="page-scroll"><div class="page-heading stacked-mobile"><div><p class="eyebrow">Controle financeiro</p><h1>Financeiro</h1><p>Contas a pagar e receber, fluxo realizado e previsto, vencimentos e lançamentos.</p></div><div class="heading-actions"><button class="button secondary compact-button" id="financeTransactionBtn" type="button">Novo lançamento</button><button class="button primary compact-button" id="openObligationBtn" type="button">Nova conta</button></div></div><section class="inventory-summary-grid finance-kpis"><article class="kpi-card"><div class="kpi-label">A receber</div><strong id="financeReceivableKpi">R$ 0,00</strong><span id="financeReceivableHint">0 conta(s)</span></article><article class="kpi-card"><div class="kpi-label">A pagar</div><strong id="financePayableKpi">R$ 0,00</strong><span id="financePayableHint">0 conta(s)</span></article><article class="kpi-card"><div class="kpi-label">Vencidas</div><strong id="financeOverdueKpi">R$ 0,00</strong><span id="financeOverdueHint">Tudo em dia</span></article><article class="kpi-card"><div class="kpi-label">Saldo projetado · 30 dias</div><strong id="financeProjectedKpi">R$ 0,00</strong><span id="financeProjectedHint">Com contas previstas</span></article></section><section class="content-card"><div class="section-title-row stacked-mobile"><div><p class="eyebrow">Contas</p><h2>A pagar e receber</h2></div><div class="table-actions"><select class="compact-input" id="obligationTypeFilter" aria-label="Filtrar contas por tipo"><option value="all">Todos os tipos</option><option value="receivable">A receber</option><option value="payable">A pagar</option></select><select class="compact-input" id="obligationStatusFilter" aria-label="Filtrar contas por situação"><option value="open">Em aberto</option><option value="overdue">Vencidas</option><option value="paid">Quitadas</option><option value="all">Todas</option></select></div></div><div class="obligation-list" id="obligationList"></div></section><section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Projeção</p><h2>Fluxo de caixa · 30 dias</h2></div></div><div class="forecast-grid" id="cashFlowForecast"></div></section><section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Calendário</p><h2>Agenda financeira</h2></div></div><div class="calendar-list" id="financialCalendar"></div></section><section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Movimentações</p><h2>Lançamentos recentes</h2></div><button class="text-button nav-link" data-target="reports" type="button">Ver todos</button></div><div class="transaction-list" id="financeTransactions"></div></section></div></section><section aria-labelledby="nav-sales" class="tab-panel" id="tab-sales"><div class="page-scroll"><div class="page-heading stacked-mobile"><div><p class="eyebrow">Comercial</p><h1>Vendas</h1><p>Registre vendas, baixe o estoque e acompanhe faturamento, margem e produtos.</p></div><button class="button primary compact-button" id="openSaleBtn" type="button">Nova venda</button></div><section class="inventory-summary-grid sales-kpis"><article class="kpi-card"><div class="kpi-label">Faturamento do mês</div><strong id="salesRevenueKpi">R$ 0,00</strong><span id="salesRevenueHint">0 venda(s)</span></article><article class="kpi-card"><div class="kpi-label">Margem bruta</div><strong id="salesMarginKpi">—</strong><span id="salesMarginHint">Sem vendas</span></article><article class="kpi-card"><div class="kpi-label">Ticket médio</div><strong id="salesTicketKpi">R$ 0,00</strong><span>Por venda concluída</span></article><article class="kpi-card"><div class="kpi-label">A receber</div><strong id="salesPendingKpi">R$ 0,00</strong><span>Vendas não recebidas</span></article></section><section class="content-card"><div class="section-title-row stacked-mobile"><div><p class="eyebrow">Histórico</p><h2>Vendas registradas</h2></div><div class="table-actions"><input class="compact-input" id="saleSearch" placeholder="Buscar cliente ou produto" type="search" aria-label="Buscar vendas por cliente ou produto"/><select class="compact-input" id="saleStatusFilter" aria-label="Filtrar vendas por situação"><option value="all">Todas</option><option value="paid">Recebidas</option><option value="pending">A receber</option><option value="partial">Recebidas parcialmente</option><option value="cancelled">Canceladas</option></select></div></div><div class="sale-list" id="saleList"></div></section><section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Desempenho</p><h2>Produtos mais vendidos</h2></div></div><div class="ranking-list" id="topProductList"></div></section></div></section>
+<section aria-labelledby="nav-goals" class="tab-panel goals-page" id="tab-goals"><div class="page-scroll"><section class="goals-hero"><div><p class="eyebrow" id="goalsEyebrow">Planos que ganham forma</p><h1 id="goalsTitle">Objetivos</h1><p id="goalsDescription">Transforme um desejo em etapas simples e acompanhe cada conquista.</p></div><button class="button primary" id="openGoalBtn" type="button">Novo objetivo</button></section><section aria-label="Resumo das metas" class="goals-summary" id="goalsSummary"></section><section class="goals-list" id="goalsList"></section><section class="goals-empty" id="goalsEmpty"><span aria-hidden="true" class="goals-empty-mark"><i></i></span><h2>Comece pelo que importa agora</h2><p>Escolha um modelo ou crie uma meta do seu jeito. O progresso fica protegido neste aparelho.</p><div class="goal-template-actions"><button class="button secondary compact-button" data-goal-template="travel" type="button">Planejar uma conquista</button><button class="button secondary compact-button" data-goal-template="reserve" type="button">Criar uma reserva</button><button class="button secondary compact-button" data-goal-template="revenue" type="button">Meta de faturamento</button><button class="button secondary compact-button" data-goal-template="clients" type="button">Meta de clientes</button><button class="button secondary compact-button" data-goal-template="production" type="button">Meta de produção</button><button class="button secondary compact-button" data-goal-template="sales" type="button">Meta de vendas</button></div></section><aside class="goals-insight" hidden id="goalsInsight"><span aria-hidden="true" class="goals-insight-mark"><i class="vertex-dot"></i></span><div><strong>Vértice Insight · Agente IA local</strong><span id="goalsInsightText">Acompanhe o ritmo das suas metas com base nos registros locais.</span></div></aside></div></section>
+<section class="tab-panel" id="tab-more">
+<div class="page-scroll">
+<div class="page-heading"><div><p class="eyebrow">Mais recursos</p><h1>Central de recursos</h1><p>Acesse os módulos conforme a sua necessidade. O tutorial explica cada um deles passo a passo.</p></div></div>
+<section class="module-grid">
+<button class="module-card tutorial-module-card" id="moreTutorialBtn" type="button"><span class="module-icon">?</span><div><strong>Tutorial e ajuda</strong><small>Aprenda como cada recurso funciona</small></div></button>
+<button class="module-card nav-link" data-target="production" type="button"><span class="module-icon">⚙</span><div><strong>Produção</strong><small>Fichas técnicas e lotes</small></div></button>
+<button class="module-card nav-link" data-target="parties" type="button"><span class="module-icon">◎</span><div><strong>Clientes e fornecedores</strong><small>Cadastros e relacionamento</small></div></button>
+<button class="module-card nav-link" data-target="reports" type="button"><span class="module-icon">▥</span><div><strong>Relatórios</strong><small>Resultados e desempenho</small></div></button>
+<button class="module-card nav-link" data-target="goals" type="button"><span class="module-icon">⌖</span><div><strong>Objetivos e metas</strong><small>Planos, indicadores e progresso</small></div></button>
+<button class="module-card nav-link" data-target="agent" type="button"><span class="module-icon">✦</span><div><strong>Agente local</strong><small>Assistente financeiro</small></div></button>
+<button class="module-card nav-link" data-target="settings" type="button"><span class="module-icon">⚙</span><div><strong>Configurações</strong><small>Perfil, aparência e backup</small></div></button>
+<button class="module-card" id="moreBackupBtn" type="button"><span class="module-icon">⇩</span><div><strong>Backup agora</strong><small>Proteja seus dados locais</small></div></button>
+</section>
+</div>
+</section>
+<section class="tab-panel" id="tab-parties"><div class="page-scroll"><div class="page-heading stacked-mobile"><div><p class="eyebrow">Cadastros</p><h1>Clientes e fornecedores</h1><p>Centralize contatos e acompanhe relacionamento financeiro.</p></div><button class="button primary compact-button" id="openPartyBtn" type="button">Novo cadastro</button></div><section class="content-card"><div class="section-title-row stacked-mobile"><div><p class="eyebrow">Pessoas e organizações</p><h2>Cadastros</h2></div><div class="table-actions"><input class="compact-input" id="partySearch" placeholder="Buscar nome, documento ou contato" type="search" aria-label="Buscar clientes e fornecedores"/><select class="compact-input" id="partyTypeFilter" aria-label="Filtrar cadastros por tipo"><option value="all">Todos</option><option value="client">Clientes</option><option value="supplier">Fornecedores</option><option value="both">Ambos</option></select></div></div><div class="party-list" id="partyList"></div></section></div></section><section aria-labelledby="nav-reports" class="tab-panel" id="tab-reports">
+<div class="page-scroll">
+<div class="page-heading">
+<div>
+<p class="eyebrow">Relatórios gerenciais</p>
+<h1>Desempenho financeiro</h1>
+<p>Indicadores calculados exclusivamente com seus lançamentos.</p>
+</div>
+</div>
+<section class="content-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">Evolução</p>
+<h2>Receitas e despesas — 6 meses</h2>
+</div>
+</div>
+<div class="evolution-chart" id="evolutionChart"></div>
+<div class="chart-legend"><span><i class="legend-dot income"></i>Receitas</span><span><i class="legend-dot expense"></i>Despesas</span></div>
+</section>
+<section class="content-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">DRE simplificada</p>
+<h2>Resultado do mês</h2>
+</div>
+<span class="info-chip">Gerencial</span>
+</div>
+<div class="statement-table" id="dreTable"></div>
+</section>
+<section class="content-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">Categorias</p>
+<h2>Composição das despesas</h2>
+</div>
+</div>
+<div class="bar-list" id="reportCategoryBars"></div>
+</section>
+<section class="content-card">
+<div class="section-title-row">
+<div>
+<p class="eyebrow">Controle</p>
+<h2>Orçamentos mensais</h2>
+</div>
+</div>
+<div class="bar-list" id="budgetBars"></div>
+</section>
+<section class="content-card">
+<div class="section-title-row stacked-mobile">
+<div>
+<p class="eyebrow">Todos os registros</p>
+<h2>Lançamentos</h2>
+</div>
+<div class="table-actions">
+<input class="compact-input" id="transactionSearch" placeholder="Buscar lançamento" type="search" aria-label="Buscar lançamentos"/>
+<select class="compact-input" id="transactionFilter" aria-label="Filtrar lançamentos">
+<option value="all">Todos</option>
+<option value="income">Receitas</option>
+<option value="expense">Despesas</option>
+</select>
+</div>
+</div>
+<div class="transaction-list detailed" id="allTransactions"></div>
+</section>
+</div>
+</section>
+<section aria-labelledby="nav-stock" class="tab-panel" id="tab-stock">
+<div class="page-scroll">
+<div class="page-heading stacked-mobile">
+<div>
+<p class="eyebrow">Estoque organizado</p>
+<h1>Insumos e produtos</h1>
+<p>Separe claramente o que é consumido na produção do que é fabricado ou vendido.</p>
+</div>
+<div class="heading-actions stock-heading-actions">
+<button class="button secondary compact-button" id="openInputBtn" type="button">Novo insumo</button>
+<button class="button primary compact-button" id="openProductBtn" type="button">Novo produto</button>
+<button class="button secondary compact-button" id="openStockMovementBtn" type="button">Movimentar estoque</button>
+</div>
+</div>
+<section class="catalog-explainer" aria-label="Como organizar o catálogo">
+<button aria-pressed="true" class="catalog-role-card active" data-inventory-view="input" type="button">
+<span class="catalog-role-icon input" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v3l2 3v10H7V9l2-3V3Z"></path><path d="M9 12h6M9 16h4"></path></svg></span><div><strong>Insumos</strong><small>Matérias-primas e embalagens consumidas para produzir.</small></div><span class="catalog-role-count" id="catalogInputCount">0</span>
+</button>
+<button aria-pressed="false" class="catalog-role-card" data-inventory-view="product" type="button">
+<span class="catalog-role-icon product" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Z"></path><path d="M4 7v10l8 4 8-4V7M12 11v10"></path></svg></span><div><strong>Produtos</strong><small>Itens fabricados ou comprados para revenda.</small></div><span class="catalog-role-count" id="catalogProductCount">0</span>
+</button>
+<button aria-pressed="false" class="catalog-role-card" data-inventory-view="all" type="button">
+<span class="catalog-role-icon all" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"></path></svg></span><div><strong>Visão completa</strong><small>Veja todos os itens e suas relações com a produção.</small></div><span class="catalog-role-count" id="catalogAllCount">0</span>
+</button>
+</section>
+<section aria-label="Resumo do estoque" class="inventory-summary-grid catalog-kpis">
+<article class="kpi-card"><div class="kpi-label">Itens ativos</div><strong id="inventoryProductsKpi">0</strong><span id="inventoryProductsHint">Nenhum cadastrado</span></article>
+<article class="kpi-card"><div class="kpi-label">Insumos</div><strong id="inventoryInputsKpi">0</strong><span id="inventoryInputsHint">Matérias-primas e embalagens</span></article>
+<article class="kpi-card"><div class="kpi-label">Produtos</div><strong id="inventorySellableKpi">0</strong><span id="inventorySellableHint">Fabricados e revenda</span></article>
+<article class="kpi-card"><div class="kpi-label">Unidades em estoque</div><strong id="inventoryUnitsKpi">0</strong><span>Saldo físico total</span></article>
+<article class="kpi-card"><div class="kpi-label">Valor em custo</div><strong id="inventoryCostKpi">R$ 0,00</strong><span>Capital imobilizado</span></article>
+<article class="kpi-card"><div class="kpi-label">Alertas</div><strong id="inventoryAlertsKpi">0</strong><span id="inventoryAlertsHint">Estoque regular</span></article>
+</section>
+<section class="content-card catalog-relationship-card">
+<div class="section-title-row"><div><p class="eyebrow">Relação operacional</p><h2>Do insumo ao produto final</h2><p class="section-description">A ficha técnica liga os insumos ao produto fabricado e permite baixar o consumo automaticamente.</p></div><button class="button secondary compact-button nav-link" data-target="production" type="button">Ver produção</button></div>
+<div class="catalog-relationship-grid" id="catalogRelationshipSummary"></div>
+</section>
+<section class="content-card" id="lowStockCard">
+<div class="section-title-row"><div><p class="eyebrow">Reposição</p><h2>Itens que exigem atenção</h2></div><span class="info-chip" id="lowStockBadge">0 alertas</span></div>
+<div class="inventory-alert-list" id="lowStockList"></div>
+</section>
+<section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Planejamento</p><h2>Reposição, cobertura e capital parado</h2></div><span class="info-chip" id="professionalStockBadge">Analisando</span></div><div class="professional-insight-grid" id="professionalStockInsights"></div></section>
+<section class="content-card">
+<div class="section-title-row stacked-mobile">
+<div><p class="eyebrow" id="inventoryCatalogEyebrow">Catálogo de insumos</p><h2 id="inventoryCatalogTitle">Insumos</h2><p class="section-description" id="inventoryCatalogDescription">Itens consumidos na produção, como ingredientes e embalagens.</p></div>
+<div class="table-actions">
+<input class="compact-input" id="stockSearch" placeholder="Buscar por nome, SKU ou localização" type="search" aria-label="Buscar no estoque"/>
+<select class="compact-input" id="stockFilter" aria-label="Filtrar por situação do estoque"><option value="all">Todas as situações</option><option value="low">Estoque baixo</option><option value="out">Sem estoque</option><option value="ok">Disponíveis</option></select>
+<select class="compact-input" id="stockKindFilter" aria-label="Filtrar por tipo"><option value="all">Todos os tipos</option></select>
+</div>
+</div>
+<div class="catalog-list-header"><span id="inventoryCatalogCount">0 itens</span><small id="inventoryCatalogHint">Cadastre os insumos usados nas suas fichas técnicas.</small></div>
+<div class="inventory-product-list grouped-catalog" id="inventoryProductList"></div>
+</section>
+<section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Auditoria</p><h2>Últimas movimentações</h2></div></div><div class="stock-movement-list" id="stockMovementList"></div></section>
+</div>
+</section>
+<section class="tab-panel" id="tab-production">
+<div class="page-scroll">
+<div class="page-heading stacked-mobile"><div><p class="eyebrow">Produção organizada</p><h1>Fichas técnicas e produção</h1><p>Escolha o produto final, informe os insumos e acompanhe a disponibilidade para produzir.</p></div><div class="heading-actions"><button class="button secondary compact-button" id="openRecipeBtn" type="button">Nova ficha técnica</button><button class="button primary compact-button" id="openProductionBtn" type="button">Registrar produção</button></div></div>
+<section class="production-flow-guide" aria-label="Fluxo da produção">
+<article><span>1</span><div><strong>Cadastre os insumos</strong><small>Ingredientes, matérias-primas e embalagens.</small></div></article>
+<article><span>2</span><div><strong>Monte a ficha técnica</strong><small>Defina quanto cada rendimento consome.</small></div></article>
+<article><span>3</span><div><strong>Produza</strong><small>O sistema baixa insumos e adiciona o produto final.</small></div></article>
+</section>
+<section class="inventory-summary-grid"><article class="kpi-card"><div class="kpi-label">Fichas ativas</div><strong id="productionRecipeKpi">0</strong><span>Produtos com composição</span></article><article class="kpi-card"><div class="kpi-label">Lotes · 30 dias</div><strong id="productionLotsKpi">0</strong><span>Produções registradas</span></article><article class="kpi-card"><div class="kpi-label">Custo · 30 dias</div><strong id="productionCostKpi">R$ 0,00</strong><span>Insumos, mão de obra e indiretos</span></article><article class="kpi-card"><div class="kpi-label">Produzido · 30 dias</div><strong id="productionOutputKpi">0</strong><span>Quantidade total</span></article></section>
+<section class="content-card"><div class="section-title-row"><div><p class="eyebrow">Prontidão</p><h2>Produtos fabricados</h2><p class="section-description">Veja quais produtos têm ficha e se os insumos disponíveis permitem produzir.</p></div><span class="info-chip" id="productionReadinessBadge">0 produtos</span></div><div class="production-readiness-grid" id="productionReadinessGrid"></div></section>
+<section class="content-card production-card">
+<div class="section-title-row stacked-mobile"><div><p class="eyebrow">Fichas técnicas</p><h2>Composição dos produtos</h2><p class="section-description">Cada ficha informa o rendimento, os insumos consumidos, o custo e a margem estimada.</p></div><span class="info-chip" id="productionRecipesBadge">0 fichas</span></div>
+<div class="recipe-list" id="recipeList"></div>
+<div class="subsection-divider"></div>
+<div class="section-title-row"><div><p class="eyebrow">Rastreabilidade</p><h3>Últimos lotes produzidos</h3></div></div>
+<div class="production-batch-list" id="productionBatchList"></div>
+</section>
+</div>
+</section>
+<section aria-labelledby="nav-agent" class="tab-panel agent-panel" id="tab-agent">
+<div class="agent-header">
+<div aria-hidden="true" class="agent-avatar">IA</div>
+<div>
+<strong>Agente Financeiro</strong>
+<div class="agent-status-line"><span class="live-dot" id="agentStatusDot"></span><span id="agentProviderLabel">Motor local ativo</span></div>
+</div>
+<button aria-label="Limpar conversa" class="icon-button subtle" id="clearChatBtn" title="Limpar conversa" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M7 6l1 14h8l1-14M10 10v6M14 10v6"></path></svg>
+</button>
+</div>
+<aside class="pending-action-card" hidden="" id="pendingActionCard">
+<div>
+<span class="pending-action-kicker">Operação em andamento</span>
+<strong id="pendingActionTitle">Aguardando informação</strong>
+<span id="pendingActionDescription">Continue a conversa para concluir ou cancelar.</span>
+</div>
+<button class="pending-action-cancel" data-prompt="Cancelar" type="button">Cancelar</button>
+</aside>
+<div aria-live="polite" class="chat-log" id="chatLog"></div>
+<div class="quick-prompts" id="quickPrompts">
+<button data-prompt="Como estão minhas finanças?" type="button">Resumo financeiro</button>
+<button data-prompt="Comprei 20 caixas de leite por 400 reais" type="button">Registrar compra</button>
+<button data-prompt="Paguei a Eletrokasa" type="button">Registrar despesa</button>
+<button data-prompt="Perdi 5 picolés" type="button">Registrar perda</button>
+<button data-prompt="Quantos picolés consigo produzir?" type="button">Capacidade</button>
+<button data-prompt="Quanto vale meu estoque?" type="button">Valor do estoque</button>
+<button data-prompt="Meu estoque" type="button">Meu estoque</button>
+<button data-prompt="Minhas fichas técnicas" type="button">Fichas técnicas</button>
+<button data-prompt="Desfazer última ação" type="button">Desfazer</button>
+</div>
+<form class="chat-composer" id="chatForm">
+<textarea aria-label="Mensagem para o agente" id="chatInput" maxlength="2000" placeholder="Pergunte ou registre uma movimentação…" rows="1"></textarea>
+<button aria-label="Enviar mensagem" class="send-button" id="sendButton" type="submit">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="m4 4 17 8-17 8 3-8-3-8Z"></path><path d="M7 12h14"></path></svg>
+</button>
+</form>
+</section>
+<section aria-labelledby="nav-settings" class="tab-panel" id="tab-settings">
+<div class="page-scroll">
+<div class="page-heading">
+<div>
+<p class="eyebrow">Configurações</p>
+<h1>Seu perfil e inteligência</h1>
+<p>Controle a privacidade, os provedores e os seus dados.</p>
+</div>
+</div>
+<section class="content-card commercial-card" id="licenseSection">
+<div class="section-title-row">
+<div><p class="eyebrow">Edição comercial</p><h2>Licença e produto</h2></div>
+<span class="status-badge neutral" id="licenseStatusBadge">Verificando</span>
+</div>
+<div class="commercial-summary" id="licenseSummary">Validando a licença local…</div>
+<div class="commercial-benefits" aria-label="Características da edição" role="list"><span role="listitem">✓ Sem mensalidade obrigatória</span><span role="listitem">✓ IA local incluída</span><span role="listitem">✓ Dados no aparelho</span></div>
+<div class="form-footer commercial-footer"><span class="form-message" id="licenseSectionMsg"></span><button class="button secondary" id="openLicenseBtn" type="button">Gerenciar licença</button></div>
+</section>
+<section class="content-card form-card">
+<div class="section-title-row"><div><p class="eyebrow">Perfil</p><h2>Como você usa o Vértice</h2></div></div>
+<div class="form-grid two-columns">
+<label><span>Tipo de uso</span><select id="companyUsageTypeInput"><option value="personal">Vértice Pessoal · vida e família</option><option value="professional">Vértice Pro · autônomo ou profissional</option><option value="business">Vértice Gestão · negócio ou empresa</option></select></label>
+<label><span>Nome deste espaço</span><input id="companyNameInput" maxlength="100" placeholder="Minhas finanças, João ou Loja Central" type="text"/></label>
+<label><span>Área ou atividade <small>(opcional)</small></span><input id="companySegmentInput" maxlength="100" placeholder="Casa, design, comércio, alimentação…" type="text"/></label>
+<label><span>CNPJ/CPF <small>(opcional)</small></span><input id="companyDocumentInput" maxlength="24" placeholder="Somente para identificação local" type="text"/></label>
+<label><span>Saldo inicial</span><input id="initialBalanceInput" placeholder="0,00" step="0.01" type="number"/></label>
+</div>
+<div class="form-footer"><span class="form-message" id="companyMsg"></span><button class="button primary" id="companySaveBtn" type="button">Salvar perfil</button></div>
+</section><section class="content-card form-card"><div class="section-title-row"><div><p class="eyebrow">Aparência</p><h2>Tema e conforto visual</h2></div></div><label class="full-label"><span>Tema do aplicativo</span><select id="themeSelect"><option value="system">Usar tema do aparelho</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><p class="section-description">A escolha fica salva somente neste aparelho.</p></section>
+<section class="content-card form-card">
+<div class="section-title-row">
+<div><p class="eyebrow">Inteligência</p><h2>Motor de IA</h2></div>
+<span class="status-badge neutral" id="aiStatusBadge">Verificando</span>
+</div>
+<p class="section-description">O Agente Local Profissional é o motor principal: registra, consulta, entende vendas por quantidade, guarda preços, controla estoque, compara períodos, simula decisões e mantém contexto sem internet ou chave. Provedores externos permanecem opcionais para perguntas que o motor local não reconhecer.</p>
+<label class="full-label"><span>Modo</span>
+<select id="aiModeSelect">
+<option value="local">Agente Local Profissional — recomendado</option>
+<option value="auto">Híbrido — local primeiro, provedores opcionais</option>
+<option value="chrome">IA integrada ao navegador — sem chave</option>
+<option value="ollama">Ollama — modelo no seu computador</option>
+<option value="gemini">Gemini em nuvem — serviço externo opcional</option>
+</select>
+</label>
+<div class="zero-cost-note"><strong>O produto principal não depende de IA paga.</strong><span>O agente profissional, o aprendizado por padrões e todos os módulos de gestão funcionam localmente. As integrações abaixo são opcionais e podem ter regras ou custos próprios do fornecedor externo.</span></div>
+<details class="advanced-integrations">
+<summary>Integrações avançadas opcionais</summary>
+<p class="section-description">Abra esta área somente se quiser conectar outro serviço. Nada aqui é necessário para usar o Vértice.</p>
+<div class="provider-section">
+<div class="section-title-row compact-title">
+<div><p class="eyebrow">Nuvem segura</p><h3>Gemini</h3></div>
+<span class="privacy-tag external">Envia resumo mínimo</span>
+</div>
+<div class="provider-card" id="geminiAiInfo">Verificando o backend seguro…</div>
+<label class="consent-row">
+<input id="geminiConsentInput" type="checkbox"/>
+<span>Autorizo o envio da mensagem, das últimas mensagens da conversa e de um resumo financeiro mínimo ao Gemini para interpretação. A chave permanece protegida no Netlify.</span>
+</label>
+<div class="form-footer provider-footer"><span class="form-message" id="geminiMsg"></span><button class="button secondary" id="geminiTestBtn" type="button">Testar Gemini</button></div>
+</div>
+<div class="provider-section secondary-provider">
+<div class="section-title-row compact-title">
+<div><p class="eyebrow">Computador ou rede privada</p><h3>Ollama</h3></div>
+<span class="privacy-tag">Modelo sob seu controle</span>
+</div>
+<div class="provider-card" id="ollamaAiInfo">Ollama desativado. Configure um endpoint para usar um modelo no computador.</div>
+<div class="form-grid two-columns provider-config-grid">
+<label class="full-width"><span>Endereço do Ollama</span><input autocomplete="off" id="ollamaEndpointInput" inputmode="url" placeholder="https://seu-computador.seu-tailnet.ts.net" type="url"/></label>
+<label><span>Modelo</span><input autocomplete="off" id="ollamaModelInput" list="ollamaModelList" maxlength="120" placeholder="gemma3:4b" type="text"/><datalist id="ollamaModelList"></datalist></label>
+<label><span>Tempo limite</span><select id="ollamaTimeoutSelect"><option value="30000">30 segundos</option><option value="45000">45 segundos</option><option value="60000">60 segundos</option><option value="90000">90 segundos</option></select></label>
+</div>
+<label class="consent-row">
+<input id="ollamaEnabledInput" type="checkbox"/>
+<span>Usar o Ollama como alternativa no modo automático. Ele só será consultado depois do Gemini e nunca será ativado silenciosamente.</span>
+</label>
+<label class="consent-row">
+<input id="ollamaConsentInput" type="checkbox"/>
+<span>Autorizo o envio da mensagem, do contexto recente e de um resumo financeiro mínimo para o endereço do Ollama informado. Em uma conexão privada, o processamento permanece no computador configurado.</span>
+</label>
+<p class="field-help">No celular, <code>127.0.0.1</code> aponta para o telefone. Para acessar o Ollama do computador, use um endereço HTTPS privado, como o fornecido pelo Tailscale Serve, e configure <code>OLLAMA_ORIGINS</code> no computador.</p>
+<div class="form-footer provider-footer"><span class="form-message" id="ollamaMsg"></span><button class="button secondary" id="ollamaTestBtn" type="button">Testar e listar modelos</button></div>
+</div>
+<div class="provider-section secondary-provider">
+<div class="section-title-row compact-title">
+<div><p class="eyebrow">Processamento local</p><h3>IA do navegador</h3></div>
+<span class="privacy-tag">Dados locais</span>
+</div>
+<div class="provider-card" id="chromeAiInfo"></div>
+<progress hidden="" id="chromeAiProgress" max="100" value="0"></progress>
+<div class="form-footer provider-footer"><span class="form-message" id="chromeMsg"></span><button class="button secondary" id="chromeAiPrepareBtn" type="button">Preparar IA local</button></div>
+</div>
+</details>
+<div class="form-footer"><span class="form-message" id="aiModeMsg"></span><button class="button primary" id="aiModeSaveBtn" type="button">Salvar configuração</button></div>
+</section>
+<section class="content-card form-card" id="learningSection">
+<div class="section-title-row">
+<div><p class="eyebrow">Memória local</p><h2>Aprendizado e ideias</h2></div>
+<span class="status-badge neutral" id="learningStatusBadge">Verificando</span>
+</div>
+<p class="section-description">O agente aprende padrões apenas com operações confirmadas e correções feitas por você. Ele memoriza preferências como categorias, unidades, preços e hábitos recorrentes, sempre como sugestão e sem alterar dados importantes silenciosamente.</p>
+<label class="consent-row">
+<input checked="" id="learningEnabledInput" type="checkbox"/>
+<span>Permitir aprendizado local neste aparelho. Nenhum aprendizado é enviado para a internet.</span>
+</label>
+<div class="provider-card learning-output" id="learningSummary">Ainda não há aprendizados suficientes.</div>
+<div class="data-actions learning-actions">
+<button class="button secondary" id="viewLearningBtn" type="button">Ver o que aprendeu</button>
+<button class="button secondary" id="generateIdeasBtn" type="button">Gerar ideias</button>
+<button class="button danger-ghost" id="clearLearningBtn" type="button">Limpar memória</button>
+</div>
+<div class="form-footer"><span class="form-message" id="learningMsg"></span></div>
+</section>
+<section class="content-card form-card" id="installSection">
+<div class="section-title-row">
+<div><p class="eyebrow">Aplicativo</p><h2>Aplicativo neste aparelho</h2></div>
+<span class="status-badge neutral" id="installStatusBadge">Verificando</span>
+</div>
+<p class="section-description" id="installDescription">Instale o Vértice na tela inicial para abrir como aplicativo, usar em tela cheia e continuar acessando os dados locais sem internet.</p>
+<div class="form-footer"><span class="form-message" id="installMsg"></span><button class="button primary" id="installAppBtn" type="button">Instalar aplicativo</button></div>
+</section>
+<section class="content-card form-card">
+<div class="section-title-row"><div><p class="eyebrow">Portabilidade e segurança</p><h2>Seus dados</h2></div><span class="status-badge neutral" id="backupStatusBadge">Sem backup</span></div>
+<div class="backup-health-card" id="backupHealthCard"><strong>Backup ainda não verificado</strong><span>Crie uma cópia completa para proteger seus dados.</span></div>
+<label class="full-label backup-reminder-label"><span>Lembrar de criar backup</span><select id="backupReminderSelect"><option value="1">Todos os dias</option><option value="7">A cada 7 dias</option><option value="15">A cada 15 dias</option><option value="30">A cada 30 dias</option></select></label>
+<p class="section-description">Exporte lançamentos para planilha ou crie um backup completo para restaurar em outro aparelho. Antes de cada restauração, o aplicativo baixa automaticamente uma cópia de segurança do estado atual.</p>
+<div class="data-actions">
+<button class="button secondary" id="exportCsvBtn" type="button">Exportar CSV</button>
+<button class="button primary" id="exportBackupBtn" type="button">Criar backup completo</button>
+<button class="button secondary" id="importBackupBtn" type="button">Restaurar backup</button>
+<button class="button secondary" disabled="" id="undoImportBtn" type="button">Desfazer última restauração</button>
+<input accept="application/json,.json" hidden="" id="importBackupInput" type="file" aria-label="Selecionar arquivo de backup"/>
+</div>
+<div class="form-footer"><span class="form-message" id="exportMsg"></span></div>
+</section>
+<section class="content-card help-hub-card">
+<div class="section-title-row stacked-mobile"><div><p class="eyebrow">Aprenda no seu ritmo</p><h2>Central de ajuda</h2><p class="section-description">Veja uma explicação guiada de todo o Vértice ou consulte rapidamente o objetivo de cada área.</p></div><button class="button primary" id="openTutorialBtn" type="button">Iniciar tutorial</button></div>
+<div class="help-topic-grid">
+<article><span>⌂</span><div><strong>Início</strong><small>Saldo, receitas, despesas, alertas e prioridades do momento.</small></div></article>
+<article><span>R$</span><div><strong>Financeiro</strong><small>Lançamentos, contas futuras, vencimentos e projeção de caixa.</small></div></article>
+<article><span>⌖</span><div><strong>Objetivos e metas</strong><small>Planos, prazos, tarefas, indicadores e progresso.</small></div></article>
+<article><span>▣</span><div><strong>Vendas</strong><small>Pedidos, recebimentos, clientes, margem e baixa de estoque.</small></div></article>
+<article><span>↕</span><div><strong>Estoque</strong><small>Insumos, produtos, serviços, entradas, saídas e perdas.</small></div></article>
+<article><span>⚙</span><div><strong>Produção</strong><small>Fichas técnicas, custos, consumo de insumos e lotes produzidos.</small></div></article>
+<article><span>✦</span><div><strong>Agente local</strong><small>Registre e consulte informações conversando naturalmente.</small></div></article>
+<article><span>▥</span><div><strong>Relatórios</strong><small>Entenda resultados, categorias, margens e evolução financeira.</small></div></article>
+<article><span>✓</span><div><strong>Segurança</strong><small>Backup, restauração, privacidade, licença e dados no aparelho.</small></div></article>
+</div>
+</section>
+<section class="content-card form-card">
+<div class="section-title-row"><div><p class="eyebrow">Transparência</p><h2>Privacidade, termos e suporte</h2></div></div>
+<p class="section-description">Leia as condições da licença e como os dados são tratados. O Vértice não envia dados financeiros por padrão.</p>
+<div class="legal-links"><a href="TERMOS-DE-USO.html" target="_blank" rel="noopener">Termos de uso</a><a href="POLITICA-DE-PRIVACIDADE.html" target="_blank" rel="noopener">Política de privacidade</a><a href="APRESENTACAO-COMERCIAL.html" target="_blank" rel="noopener">Apresentação do produto</a><a href="#" hidden="" id="supportLink" target="_blank" rel="noopener">Falar com o suporte</a></div>
+<p class="field-help" id="productIdentity">Vértice — Aplicativos Android &amp; Windows 4.0.0</p>
+</section>
+<section class="content-card danger-zone">
+<div><p class="eyebrow">Zona de risco</p><h2>Apagar dados financeiros</h2><p>Remove lançamentos, produtos, movimentações de estoque, orçamentos, recorrências e conversa deste aparelho.</p></div>
+<button class="button danger" id="clearAllBtn" type="button">Apagar dados</button>
+</section>
+<section class="privacy-note">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.8 8.3 7 10 4.2-1.7 7-5.4 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-5"></path></svg>
+<div><strong>Privacidade por padrão</strong><p>Os dados financeiros ficam no armazenamento local deste aparelho. Somente um resumo mínimo é enviado quando você escolhe um provedor externo.</p></div>
+</section>
+</div>
+</section>
+</main>
+<nav aria-label="Navegação principal" class="bottom-nav"><button aria-current="page" class="nav-button active" data-tab="dashboard" id="nav-dashboard" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 13h6V4H4v9ZM14 20h6v-9h-6v9ZM4 20h6v-3H4v3ZM14 7h6V4h-6v3Z"></path></svg><span>Início</span></button><button class="nav-button" data-tab="finance" id="nav-finance" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 7h18v10H3zM7 12h4M16 12h1"></path><path d="M6 7V5h12v2"></path></svg><span>Financeiro</span></button><button class="nav-button" data-tab="sales" id="nav-sales" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 6h15l-2 8H8L6 3H3"></path><circle cx="9" cy="19" r="1.5"></circle><circle cx="18" cy="19" r="1.5"></circle></svg><span>Vendas</span></button><button class="nav-button" data-tab="stock" id="nav-stock" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Z"></path><path d="m4 12 8 4 8-4M4 17l8 4 8-4"></path></svg><span>Estoque</span></button><button class="nav-button" data-tab="more" id="nav-more" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg><span>Mais</span></button></nav>
+</div>
+<div class="modal-backdrop" hidden="" id="transactionModal">
+<section aria-labelledby="transactionModalTitle" aria-modal="true" class="modal" role="dialog">
+<header class="modal-header"><div><p class="eyebrow">Movimentação</p><h2 id="transactionModalTitle">Novo lançamento</h2></div><button aria-label="Fechar" class="icon-button" id="closeTransactionModal" type="button"><svg viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></header>
+<form id="transactionForm">
+<input id="transactionId" type="hidden"/>
+<div aria-label="Tipo do lançamento" class="segmented-control" role="group">
+<button class="segment active" data-value="expense" type="button">Despesa</button>
+<button class="segment" data-value="income" type="button">Receita</button>
+<input id="transactionType" type="hidden" value="expense"/>
+</div>
+<div class="form-grid two-columns modal-fields">
+<label class="full-width"><span>Valor</span><input id="transactionAmount" inputmode="decimal" placeholder="R$ 0,00" required="" type="text"/></label>
+<label class="full-width"><span>Descrição</span><input id="transactionDescription" maxlength="160" placeholder="Ex.: compra de materiais" required="" type="text"/></label>
+<label><span>Categoria</span><select id="transactionCategory"></select></label>
+<label><span>Data</span><input id="transactionDate" required="" type="date"/></label>
+<label><span>Cliente ou fornecedor</span><input id="transactionParty" maxlength="120" placeholder="Opcional" type="text"/></label>
+<label><span>Forma de pagamento</span><select id="transactionPaymentMethod"><option value="">Não informada</option><option>PIX</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Boleto</option><option>Transferência</option></select></label>
+</div>
+<footer class="modal-footer"><button class="button secondary" id="cancelTransactionBtn" type="button">Cancelar</button><button class="button primary" type="submit">Salvar lançamento</button></footer>
+</form>
+</section>
+</div>
+<div class="modal-backdrop" hidden="" id="productModal">
+<section aria-labelledby="productModalTitle" aria-modal="true" class="modal modal-wide" role="dialog">
+<header class="modal-header"><div><p class="eyebrow" id="productModalEyebrow">Cadastro do catálogo</p><h2 id="productModalTitle">Novo produto</h2></div><button aria-label="Fechar" class="icon-button" id="closeProductModal" type="button"><svg viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></header>
+<form id="productForm">
+<input id="productId" type="hidden"/><input id="productRole" type="hidden" value="product"/>
+<div class="item-role-selector" aria-label="O que deseja cadastrar?">
+<button class="item-role-option" data-product-role="input" type="button"><span class="role-symbol input">I</span><div><strong>Insumo</strong><small>É consumido na produção.</small></div></button>
+<button class="item-role-option active" data-product-role="product" type="button"><span class="role-symbol product">P</span><div><strong>Produto</strong><small>É fabricado ou vendido.</small></div></button>
+<button class="item-role-option" data-product-role="service" type="button"><span class="role-symbol service">S</span><div><strong>Serviço</strong><small>Não possui estoque físico.</small></div></button>
+</div>
+<div class="role-help-panel" id="productRoleHelp"></div>
+<div class="form-grid two-columns modal-fields">
+<label class="full-width"><span id="productNameLabel">Nome do produto</span><input id="productName" maxlength="100" placeholder="Ex.: Picolé de morango" required="" type="text"/></label>
+<label><span>SKU / código interno</span><input id="productSku" maxlength="60" placeholder="Opcional" type="text"/></label>
+<label><span>Código de barras</span><input id="productBarcode" maxlength="80" placeholder="EAN/GTIN opcional" type="text"/></label>
+<label><span id="productKindLabel">Como este produto é obtido?</span><select id="productKind"></select></label>
+<label><span>Onde fica armazenado?</span><input id="productLocation" maxlength="80" placeholder="Ex.: Câmara fria A, prateleira 2" type="text"/></label>
+<label><span>Unidade de controle</span><select id="productUnit"><option value="unidade">Unidade</option><option value="caixa">Caixa</option><option value="pacote">Pacote</option><option value="kg">Quilograma</option><option value="grama">Grama</option><option value="litro">Litro</option><option value="ml">Mililitro</option></select></label>
+<label><span id="productCostLabel">Custo unitário</span><input id="productCostPrice" inputmode="decimal" placeholder="R$ 0,00" type="text"/></label>
+<label id="productSalePriceField"><span>Preço de venda</span><input id="productSalePrice" inputmode="decimal" placeholder="R$ 0,00" type="text"/></label>
+<label><span id="productStockLabel">Saldo atual</span><input id="productStockQuantity" min="0" placeholder="0" step="0.001" type="number"/></label>
+<label><span>Estoque mínimo</span><input id="productMinStock" min="0" placeholder="0" step="0.001" type="number"/></label>
+<label><span>Prazo de reposição (dias)</span><input id="productLeadTime" min="0" max="365" placeholder="0" type="number"/></label>
+<label><span>Estoque de segurança</span><input id="productSafetyStock" min="0" placeholder="0" step="0.001" type="number"/></label>
+<label><span>Ponto de reposição manual</span><input id="productReorderPoint" min="0" placeholder="Automático se vazio" step="0.001" type="number"/></label>
+<label><span>Validade padrão (dias)</span><input id="productShelfLife" min="0" max="3650" placeholder="Opcional" type="number"/></label>
+<label class="full-width check-row"><input checked="" id="productTrackStock" type="checkbox"/><span>Controlar o saldo deste item</span></label>
+</div>
+<footer class="modal-footer"><button class="button secondary" id="cancelProductBtn" type="button">Cancelar</button><button class="button primary" id="saveProductBtn" type="submit">Salvar produto</button></footer>
+</form>
+</section>
+</div>
+<div class="modal-backdrop" hidden="" id="stockMovementModal">
+<section aria-labelledby="stockMovementModalTitle" aria-modal="true" class="modal" role="dialog">
+<header class="modal-header"><div><p class="eyebrow">Movimentação</p><h2 id="stockMovementModalTitle">Movimentar estoque</h2></div><button aria-label="Fechar" class="icon-button" id="closeStockMovementModal" type="button"><svg viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></header>
+<form id="stockMovementForm">
+<div aria-label="Tipo de movimentação" class="segmented-control stock-segments" role="group">
+<button class="stock-segment segment active" data-value="in" type="button">Entrada</button>
+<button class="stock-segment segment" data-value="out" type="button">Saída</button>
+<button class="stock-segment segment" data-value="adjustment" type="button">Ajuste</button>
+<input id="stockMovementType" type="hidden" value="in"/>
+</div>
+<div class="form-grid two-columns modal-fields">
+<label class="full-width"><span>Produto</span><select id="stockMovementProduct" required=""></select></label>
+<label><span id="stockQuantityLabel">Quantidade</span><input id="stockMovementQuantity" min="0" placeholder="0" required="" step="0.001" type="number"/></label>
+<label><span>Custo unitário</span><input id="stockMovementCost" inputmode="decimal" placeholder="Opcional" type="text"/></label>
+<label><span>Data</span><input id="stockMovementDate" required="" type="date"/></label>
+<label><span>Lote</span><input id="stockMovementLot" maxlength="80" placeholder="Opcional"/></label>
+<label><span>Validade</span><input id="stockMovementExpiry" type="date"/></label>
+<label><span>Documento</span><input id="stockMovementDocument" maxlength="100" placeholder="NF, pedido ou referência"/></label>
+<label class="full-width"><span>Observação</span><input id="stockMovementNote" maxlength="180" placeholder="Ex.: compra do fornecedor, perda, inventário" type="text"/></label>
+</div>
+<div class="form-message" id="stockMovementMsg"></div>
+<footer class="modal-footer"><button class="button secondary" id="cancelStockMovementBtn" type="button">Cancelar</button><button class="button primary" type="submit">Registrar movimentação</button></footer>
+</form>
+</section>
+</div>
+<div class="modal-backdrop" hidden="" id="recipeModal">
+<section aria-labelledby="recipeModalTitle" aria-modal="true" class="modal modal-wide recipe-modal" role="dialog">
+<header class="modal-header"><div><p class="eyebrow">Ficha técnica</p><h2 id="recipeModalTitle">Nova ficha técnica</h2></div><button aria-label="Fechar" class="icon-button" id="closeRecipeModal" type="button"><svg viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></header>
+<form id="recipeForm">
+<input id="recipeId" type="hidden"/>
+<div class="recipe-flow-callout"><span>Produto final</span><b>→</b><span>Insumos necessários</span><b>→</b><span>Produção automática</span></div>
+<div class="form-grid two-columns modal-fields">
+<label class="full-width"><span>Qual produto será fabricado?</span><select id="recipeProduct" required=""></select><small class="field-help">Aparecem aqui somente produtos cadastrados como fabricados.</small></label>
+<label><span>Quanto esta ficha rende?</span><input id="recipeYieldQuantity" min="0.001" placeholder="Ex.: 10" required="" step="0.001" type="number"/></label>
+<label><span>Perda técnica (%)</span><input id="recipeWastePercent" max="100" min="0" placeholder="0" step="0.1" type="number"/></label>
+<label><span>Mão de obra por rendimento</span><input id="recipeLaborCost" inputmode="decimal" placeholder="R$ 0,00"/></label>
+<label><span>Custos indiretos por rendimento</span><input id="recipeOverheadCost" inputmode="decimal" placeholder="Energia, gás, máquinas"/></label>
+<label><span>Tempo de preparo (min)</span><input id="recipePreparationMinutes" min="0" type="number" placeholder="0"/></label>
+<label><span>Margem-alvo (%)</span><input id="recipeTargetMargin" min="0" max="99.9" step="0.1" type="number" placeholder="Ex.: 40"/></label>
+<label class="full-width"><span>Modo de preparo</span><textarea id="recipeInstructions" maxlength="2000" rows="4" placeholder="Descreva as etapas, temperatura, equipamentos e controles"></textarea></label>
+<label class="full-width"><span>Observação</span><input id="recipeNotes" maxlength="300" placeholder="Ex.: receita padrão do picolé de morango" type="text"/></label>
+</div>
+<div class="recipe-builder">
+<div class="section-title-row"><div><p class="eyebrow">Composição</p><h3>Quais insumos são consumidos?</h3><p class="section-description">Escolha matérias-primas, embalagens ou produtos intermediários já fabricados.</p></div><button class="button secondary compact-button" id="addRecipeIngredientBtn" type="button">Adicionar insumo</button></div>
+<div class="recipe-ingredient-rows" id="recipeIngredientRows"></div>
+</div>
+<div class="recipe-live-summary" id="recipeLiveSummary"></div>
+<div class="form-message" id="recipeMsg"></div>
+<footer class="modal-footer"><button class="button secondary" id="cancelRecipeBtn" type="button">Cancelar</button><button class="button primary" type="submit">Salvar ficha técnica</button></footer>
+</form>
+</section>
+</div>
+<div class="modal-backdrop" hidden="" id="productionModal">
+<section aria-labelledby="productionModalTitle" aria-modal="true" class="modal modal-wide" role="dialog">
+<header class="modal-header"><div><p class="eyebrow">Ordem de produção</p><h2 id="productionModalTitle">Registrar produção</h2></div><button aria-label="Fechar" class="icon-button" id="closeProductionModal" type="button"><svg viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></header>
+<form id="productionForm">
+<div class="form-grid two-columns modal-fields">
+<label class="full-width"><span>Ficha técnica</span><select id="productionRecipe" required=""></select></label>
+<label><span>Quantidade produzida</span><input id="productionQuantity" min="0.001" placeholder="0" required="" step="0.001" type="number"/></label>
+<label><span>Data</span><input id="productionDate" required="" type="date"/></label><label><span>Lote produzido</span><input id="productionLot" maxlength="80" placeholder="Ex.: L2026-001"/></label><label><span>Validade do lote</span><input id="productionExpiry" type="date"/></label>
+<label class="full-width"><span>Observação do lote</span><input id="productionNote" maxlength="180" placeholder="Ex.: lote da manhã" type="text"/></label>
+</div>
+<div class="production-preview" id="productionPreview"></div>
+<div class="form-message" id="productionMsg"></div>
+<footer class="modal-footer"><button class="button secondary" id="cancelProductionBtn" type="button">Cancelar</button><button class="button primary" type="submit">Confirmar produção</button></footer>
+</form>
+</section>
+</div>
+<div class="modal-backdrop" hidden="" id="quickActionModal"><section aria-modal="true" class="modal action-sheet" role="dialog"><header class="modal-header"><div><p class="eyebrow">Ação rápida</p><h2>O que deseja registrar?</h2></div><button aria-label="Fechar" class="icon-button" data-close-modal="quickActionModal" type="button">×</button></header><div class="action-sheet-grid"><button data-quick-action="income" type="button"><span>＋</span><strong>Receita</strong><small>Entrada já recebida</small></button><button data-quick-action="expense" type="button"><span>−</span><strong>Despesa</strong><small>Saída já paga</small></button><button data-quick-action="sale" type="button"><span>▣</span><strong>Venda</strong><small>Com baixa de estoque</small></button><button data-quick-action="obligation" type="button"><span>◷</span><strong>Conta futura</strong><small>A pagar ou receber</small></button><button data-quick-action="production" type="button"><span>⚙</span><strong>Produção</strong><small>Consumir insumos</small></button><button data-quick-action="stock" type="button"><span>↕</span><strong>Estoque</strong><small>Entrada, saída ou ajuste</small></button></div></section></div><div class="modal-backdrop" hidden="" id="obligationModal"><section aria-modal="true" class="modal" role="dialog"><header class="modal-header"><div><p class="eyebrow">Agenda financeira</p><h2 id="obligationModalTitle">Nova conta</h2></div><button aria-label="Fechar" class="icon-button" data-close-modal="obligationModal" type="button">×</button></header><form id="obligationForm"><input id="obligationId" type="hidden"/><div class="segmented-control"><button class="obligation-segment active" data-value="payable" type="button">A pagar</button><button class="obligation-segment" data-value="receivable" type="button">A receber</button><input id="obligationType" type="hidden" value="payable"/></div><div class="form-grid two-columns modal-fields"><label class="full-width"><span>Descrição</span><input id="obligationDescription" maxlength="160" placeholder="Ex.: aluguel de agosto" required=""/></label><label><span>Valor</span><input id="obligationAmount" inputmode="decimal" placeholder="R$ 0,00" required=""/></label><label><span>Vencimento</span><input id="obligationDueDate" required="" type="date"/></label><label><span>Cliente ou fornecedor</span><select id="obligationParty"></select></label><label><span>Categoria</span><select id="obligationCategory"></select></label><label><span>Centro de custo</span><select id="obligationCostCenter"></select></label><label><span>Forma prevista</span><select id="obligationPaymentMethod"></select></label><label><span>Parcelas</span><input id="obligationInstallments" max="120" min="1" type="number" value="1"/></label><label class="full-width"><span>Observações</span><input id="obligationNotes" maxlength="240" placeholder="Opcional"/></label></div><div class="form-message" id="obligationMsg"></div><footer class="modal-footer"><button class="button secondary" data-close-modal="obligationModal" type="button">Cancelar</button><button class="button primary" type="submit">Salvar conta</button></footer></form></section></div><div class="modal-backdrop" hidden="" id="partyModal"><section aria-modal="true" class="modal" role="dialog"><header class="modal-header"><div><p class="eyebrow">Cadastro</p><h2 id="partyModalTitle">Novo cliente ou fornecedor</h2></div><button aria-label="Fechar" class="icon-button" data-close-modal="partyModal" type="button">×</button></header><form id="partyForm"><input id="partyId" type="hidden"/><div class="form-grid two-columns modal-fields"><label class="full-width"><span>Nome</span><input id="partyName" maxlength="120" required=""/></label><label><span>Tipo</span><select id="partyType"><option value="client">Cliente</option><option value="supplier">Fornecedor</option><option value="both">Cliente e fornecedor</option></select></label><label><span>CPF/CNPJ</span><input id="partyDocument" maxlength="24"/></label><label><span>Telefone</span><input id="partyPhone" inputmode="tel" maxlength="30"/></label><label><span>E-mail</span><input id="partyEmail" maxlength="120" type="email"/></label><label class="full-width"><span>Observações</span><input id="partyNotes" maxlength="240"/></label></div><div class="form-message" id="partyMsg"></div><footer class="modal-footer"><button class="button secondary" data-close-modal="partyModal" type="button">Cancelar</button><button class="button primary" type="submit">Salvar cadastro</button></footer></form></section></div><div class="modal-backdrop" hidden="" id="saleModal"><section aria-modal="true" class="modal modal-wide" role="dialog"><header class="modal-header"><div><p class="eyebrow">Venda</p><h2>Nova venda</h2></div><button aria-label="Fechar" class="icon-button" data-close-modal="saleModal" type="button">×</button></header><form id="saleForm"><div class="form-grid two-columns modal-fields"><label><span>Cliente</span><select id="saleClient"></select></label><label><span>Data</span><input id="saleDate" required="" type="date"/></label><label><span>Recebimento</span><select id="salePaymentStatus"><option value="paid">Recebida</option><option value="pending">A receber</option></select></label><label><span>Forma de pagamento</span><select id="salePaymentMethod"></select></label><label id="saleDueDateLabel"><span>Vencimento</span><input id="saleDueDate" type="date"></label></div><div class="sale-builder"><div class="section-title-row"><div><p class="eyebrow">Itens</p><h3>Produtos da venda</h3></div><button class="button secondary compact-button" id="addSaleItemBtn" type="button">Adicionar item</button></div><div class="sale-item-rows" id="saleItemRows"></div></div><div class="sale-totals"><label><span>Desconto</span><input id="saleDiscount" inputmode="decimal" value="0"/></label><div><span>Subtotal</span><strong id="saleSubtotal">R$ 0,00</strong></div><div><span>Total</span><strong id="saleTotal">R$ 0,00</strong></div><div><span>Margem estimada</span><strong id="saleMargin">—</strong></div></div><label class="full-label"><span>Observações</span><input id="saleNotes" maxlength="240"/></label><div class="form-message" id="saleMsg"></div><footer class="modal-footer"><button class="button secondary" data-close-modal="saleModal" type="button">Cancelar</button><button class="button primary" type="submit">Registrar venda</button></footer></form></section></div><div class="modal-backdrop" hidden="" id="globalSearchModal"><section aria-modal="true" class="modal modal-wide search-modal" role="dialog"><header class="modal-header"><div><p class="eyebrow">Busca global</p><h2>Encontre qualquer registro</h2></div><button aria-label="Fechar" class="icon-button" data-close-modal="globalSearchModal" type="button">×</button></header><input class="global-search-input" id="globalSearchInput" placeholder="Busque vendas, contas, produtos, clientes ou lançamentos…" type="search" aria-label="Busca global"/><div class="global-search-results" id="globalSearchResults"><div class="empty-state">Digite pelo menos dois caracteres.</div></div></section></div><div class="modal-backdrop onboarding" hidden="" id="onboardingModal">
+<section aria-labelledby="onboardingTitle" aria-modal="true" class="modal onboarding-modal" role="dialog">
+<div class="onboarding-logo"><img alt="" src="icons/vertice-glyph.svg"/></div>
+<p class="eyebrow">Bem-vindo ao Vértice</p>
+<h2 id="onboardingTitle">Como você quer usar o Vértice?</h2>
+<p>Organize sua vida financeira, seu trabalho ou seu negócio. Os dados ficam neste aparelho ou navegador e você pode criar backup quando quiser.</p>
+<form id="onboardingForm">
+<label><span>Tipo de uso</span><select id="onboardingUsageType" required=""><option value="personal">Vértice Pessoal · vida e família</option><option value="professional">Vértice Pro · autônomo ou profissional</option><option value="business">Vértice Gestão · negócio ou empresa</option></select></label>
+<label><span>Nome deste espaço</span><input id="onboardingCompanyName" maxlength="100" placeholder="Ex.: Minhas finanças, João ou Loja Central" required="" type="text"/></label>
+<label><span>Área ou atividade <small>(opcional)</small></span><input id="onboardingSegment" maxlength="100" placeholder="Ex.: casa, design, comércio, alimentação" type="text"/></label>
+<label><span>Saldo inicial</span><input id="onboardingBalance" placeholder="0,00" step="0.01" type="number"/></label>
+<label class="onboarding-consent"><input id="onboardingLegalConsent" required="" type="checkbox"/><span>Li e aceito os <a href="TERMOS-DE-USO.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="POLITICA-DE-PRIVACIDADE.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+<button class="button primary full-button" type="submit">Começar agora</button>
+</form>
+</section>
+</div>
+<div class="modal-backdrop" hidden id="goalModal"><section aria-labelledby="goalModalTitle" aria-modal="true" class="modal modal-wide goal-modal" role="dialog"><header class="modal-header"><div><p class="eyebrow">Planejamento</p><h2 id="goalModalTitle">Nova meta</h2></div><button aria-label="Fechar" class="icon-button" data-close-goal type="button">×</button></header><form id="goalForm"><input id="goalId" type="hidden"/><input id="goalProfileType" type="hidden"/><input id="goalUnit" type="hidden" value="currency"/><p class="goal-form-note">Você pode atualizar o progresso manualmente ou ligar a meta aos registros do Vértice. Tudo funciona localmente.</p><div class="form-grid two-columns modal-fields"><label class="full-width"><span>Nome da meta</span><input id="goalTitleInput" maxlength="120" placeholder="Ex.: Viagem em dezembro" required/></label><label class="full-width"><span>Por que esta meta é importante?</span><input id="goalDescriptionInput" maxlength="360" placeholder="Uma frase curta para manter o foco"/></label><label><span>Tipo</span><select id="goalMetric"></select></label><label><span>Categoria</span><input id="goalCategory" maxlength="80" placeholder="Ex.: pessoal, comercial, produção"/></label><label><span>Meta final · <i data-goal-value-label>Valor</i></span><input id="goalTarget" min="0.01" step="0.01" type="number" required/></label><label id="goalCurrentField"><span>Progresso atual · <i data-goal-value-label>Valor</i></span><input id="goalCurrent" min="0" step="0.01" type="number"/></label><label><span>Data de início</span><input id="goalStartDate" type="date"/></label><label><span>Prazo</span><input id="goalTargetDate" type="date"/></label><label class="goal-linked-field full-width" id="goalLinkedField"><input id="goalLinked" type="checkbox"/><span>Atualizar automaticamente pelos meus registros</span></label><label class="full-width"><span>Passos para realizar · um por linha</span><textarea id="goalTasks" maxlength="1600" placeholder="Definir o primeiro passo&#10;Pesquisar opções&#10;Separar o valor mensal" rows="4"></textarea></label></div><div class="form-message" id="goalMsg"></div><footer class="modal-footer"><button class="button secondary" data-close-goal type="button">Cancelar</button><button class="button primary" type="submit">Salvar meta</button></footer></form></section></div>
+<div class="modal-backdrop onboarding" hidden="" id="tutorialModal">
+<div aria-hidden="true" class="tutorial-spotlight" id="tutorialSpotlight"></div>
+<section aria-labelledby="tutorialTitle" aria-modal="true" class="modal tutorial-modal" role="dialog">
+<header class="tutorial-header">
+<div><p class="eyebrow">Guia acompanhado do Vértice</p><strong id="tutorialProgressText">Passo 1</strong></div>
+<button aria-label="Fechar tutorial" class="icon-button" id="tutorialCloseBtn" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+</header>
+<div aria-hidden="true" class="tutorial-progress"><span id="tutorialProgressBar"></span></div>
+<div class="tutorial-location"><span aria-hidden="true">⌖</span><div><strong>Onde fica</strong><small id="tutorialLocationText">Na tela destacada</small></div></div>
+<div aria-live="polite" class="tutorial-content">
+<div aria-hidden="true" class="tutorial-step-icon" id="tutorialStepIcon">V</div>
+<div class="tutorial-copy"><p class="eyebrow" id="tutorialStepLabel">Começando</p><h2 id="tutorialTitle">Conheça o Vértice</h2><strong class="tutorial-section-label">Para que serve</strong><p id="tutorialDescription">Um guia rápido para você entender cada parte do aplicativo.</p></div>
+<strong class="tutorial-section-label tutorial-how-label">Como usar</strong>
+<ul class="tutorial-points" id="tutorialPoints"></ul>
+<div class="tutorial-example" id="tutorialExample"><strong>Exemplo prático</strong><span id="tutorialExampleText"></span></div>
+</div>
+<footer class="tutorial-footer">
+<button class="button secondary" id="tutorialSkipBtn" type="button">Agora não</button>
+<div class="tutorial-main-actions"><button class="button secondary" disabled="" id="tutorialPreviousBtn" type="button">Anterior</button><button class="button secondary tutorial-try-button" id="tutorialTryBtn" type="button">Experimentar agora</button><button class="button primary" id="tutorialNextBtn" type="button">Próximo</button></div>
+</footer>
+</section>
+</div>
+<button class="tutorial-resume-button" hidden id="tutorialResumeBtn" type="button"><span aria-hidden="true">▶</span><span><strong>Continuar tutorial</strong><small id="tutorialResumeText">Retomar o passo atual</small></span></button>
+<div class="modal-backdrop onboarding" hidden="" id="licenseModal">
+<section aria-labelledby="licenseModalTitle" aria-modal="true" class="modal onboarding-modal license-modal" role="dialog">
+<div class="onboarding-logo license-logo">✓</div><p class="eyebrow">Vértice Pessoal, Pro &amp; Gestão</p><h2 id="licenseModalTitle">Ative sua licença</h2>
+<p id="licenseModalDescription">Cole abaixo o código recebido na compra. A validação acontece neste aparelho e não envia seus dados para a internet.</p>
+<div class="license-modal-status" id="licenseModalStatus"></div>
+<label><span>Código de licença</span><textarea autocomplete="off" id="licenseCodeInput" maxlength="1600" placeholder="FLX1.…" rows="4"></textarea></label>
+<span class="form-message" id="licenseMsg"></span><button class="button primary full-button" id="activateLicenseBtn" type="button">Ativar licença</button>
+<button class="button secondary full-button" hidden="" id="continueTrialBtn" type="button">Continuar avaliação</button>
+<div class="license-legal-links"><a href="TERMOS-DE-USO.html" target="_blank" rel="noopener">Termos</a><a href="POLITICA-DE-PRIVACIDADE.html" target="_blank" rel="noopener">Privacidade</a></div>
+</section>
+</div>
+<div aria-live="polite" class="toast" hidden="" id="toast" role="status"></div>
+<script src="native-app.js"></script>
+<script src="product-config.js"></script>
+<script src="license.js"></script>
+<script src="core.js"></script>
+<script src="storage.js"></script>
+<script src="local-auth.js"></script>
+<script src="catalog-separation.js"></script><script src="inventory-professional.js"></script><script src="enterprise-core.js"></script>
+<script src="learning-engine.js"></script>
+<script src="action-engine.js"></script>
+<script src="advisor.js"></script>
+<script src="local-engine.js"></script>
+<script src="local-intelligence.js"></script>
+<script src="temporal-memory.js"></script>
+<script src="hypothesis-engine.js"></script>
+<script src="action-planner.js"></script>
+<script src="agent.js"></script>
+<script src="agent-pro.js"></script>
+<script src="assistant.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script><script src="goals.js"></script><script src="enterprise.js"></script><script src="profile-interface.js"></script><script src="interactive-reports.js"></script><script src="guided-tutorial.js"></script>
+<script src="mobile.js"></script>
+</body>
+</html>

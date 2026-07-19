@@ -1,0 +1,11 @@
+{
+  "appId": "br.com.fluxoia.app",
+  "appName": "Vértice",
+  "webDir": "web",
+  "backgroundColor": "#0b1731",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0b1731",
+    "captureInput": true
+  }
+}

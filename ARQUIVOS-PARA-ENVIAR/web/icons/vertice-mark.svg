@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ícone Vértice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071126"/><stop offset="1" stop-color="#152d59"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#4c8dff" stop-opacity=".6"/><stop offset="1" stop-color="#2f6df6" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="18" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="392" r="96" fill="url(#halo)"/>
+  <path d="M112 104 256 392 400 104" fill="none" stroke="#f6f9ff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M157 104 256 304 355 104" fill="none" stroke="#7fa8ff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".76"/>
+  <circle cx="256" cy="392" r="31" fill="#2f6df6" filter="url(#glow)"/>
+  <circle cx="256" cy="392" r="12" fill="#ffffff"/>
+</svg>

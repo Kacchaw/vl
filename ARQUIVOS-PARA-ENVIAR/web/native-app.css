@@ -1,0 +1,41 @@
+html[data-native-platform="android"],
+html[data-native-platform="windows"] {
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+html[data-native-platform="android"] input,
+html[data-native-platform="android"] textarea,
+html[data-native-platform="windows"] input,
+html[data-native-platform="windows"] textarea {
+  user-select: text;
+}
+
+html[data-native-platform="windows"] .app-shell {
+  max-width: 1600px;
+  margin: 0 auto;
+  border-inline: 1px solid var(--border);
+}
+
+html[data-native-platform="windows"] .app-header {
+  -webkit-app-region: drag;
+}
+
+html[data-native-platform="windows"] .app-header button,
+html[data-native-platform="windows"] .app-header a,
+html[data-native-platform="windows"] .app-header input {
+  -webkit-app-region: no-drag;
+}
+
+html[data-native-platform="android"] body {
+  padding-top: env(safe-area-inset-top);
+  background: var(--brand-950);
+}
+
+html[data-native-platform="android"] .app-shell {
+  height: calc(100vh - env(safe-area-inset-top));
+}
+
+.native-app #installAppBtn {
+  display: none !important;
+}

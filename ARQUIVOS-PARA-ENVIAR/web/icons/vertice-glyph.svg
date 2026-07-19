@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Símbolo Vértice">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <path d="M10 11 32 51 54 11" fill="none" stroke="#ecf3ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 11 32 42 48 11" fill="none" stroke="#7fa8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>
+  <circle cx="32" cy="51" r="5" fill="#2f6df6" filter="url(#glow)"/>
+  <circle cx="32" cy="51" r="2" fill="#ffffff"/>
+</svg>
